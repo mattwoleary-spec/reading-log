@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reading Log</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f7f5f2;
+      --surface: #ffffff;
+      --border: #e8e4de;
+      --text: #1a1714;
+      --text-muted: #7a746e;
+      --accent: #c17b3f;
+      --accent-hover: #a8652f;
+      --star-on: #c17b3f;
+      --star-off: #d9d3cb;
+      --danger: #c0392b;
+      --success: #2d7a4f;
+      --radius: 12px;
+      --shadow: 0 1px 4px rgba(0,0,0,0.07), 0 4px 16px rgba(0,0,0,0.06);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 32px 16px 64px;
+    }
+
+    header {
+      max-width: 680px;
+      margin: 0 auto 28px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin-top: 4px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      max-width: 680px;
+      margin: 0 auto 20px;
+      padding: 24px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .card-header h2 {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .card > h2 {
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    input[type="text"],
+    input[type="password"],
+    textarea {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: var(--text);
+      width: 100%;
+      transition: border-color 0.15s;
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .star-input {
+      display: flex;
+      gap: 4px;
+    }
+
+    .star-input button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.5rem;
+      color: var(--star-off);
+      transition: color 0.1s, transform 0.1s;
+      padding: 2px;
+      line-height: 1;
+    }
+
+    .star-input button.active,
+    .star-input button.hover { color: var(--star-on); }
+    .star-input button:hover { transform: scale(1.15); }
+
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 22px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn:hover { background: var(--accent-hover); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-ghost {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: background 0.1s, color 0.1s;
+      font-family: inherit;
+    }
+
+    .btn-ghost:hover { background: var(--bg); color: var(--text); }
+    .btn-ghost:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Settings */
+    #settings-body { margin-top: 16px; }
+
+    .token-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    .token-row .form-group { flex: 1; }
+    .token-row .btn-ghost { white-space: nowrap; flex-shrink: 0; padding: 10px 14px; }
+
+    .settings-hint {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .settings-hint a { color: var(--accent); }
+
+    .import-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    #import-status {
+      font-size: 0.85rem;
+      flex: 1;
+      min-width: 0;
+    }
+
+    #import-status.success { color: var(--success); }
+    #import-status.error { color: var(--danger); }
+
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid currentColor;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+      opacity: 0.7;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .last-sync {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* Book list */
+    #empty {
+      max-width: 680px;
+      margin: 0 auto;
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--text-muted);
+    }
+
+    #empty .icon { font-size: 2.5rem; margin-bottom: 12px; }
+    #empty p { font-size: 0.95rem; }
+
+    .book-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      max-width: 680px;
+      margin: 0 auto 14px;
+      overflow: hidden;
+    }
+
+    .book-card-inner {
+      padding: 20px 20px 20px 20px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 0 14px;
+      align-items: start;
+    }
+
+    .book-cover {
+      width: 48px;
+      height: 68px;
+      border-radius: 4px;
+      object-fit: cover;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .book-cover-placeholder {
+      width: 48px;
+      height: 68px;
+      border-radius: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      color: var(--border);
+    }
+
+    .book-meta { min-width: 0; }
+
+    .book-title-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .book-title {
+      font-size: 1.05rem;
+      font-weight: 650;
+      line-height: 1.3;
+    }
+
+    .source-badge {
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #fef3e8;
+      color: var(--accent);
+      border: 1px solid #f5d9b8;
+      white-space: nowrap;
+      margin-top: 3px;
+      flex-shrink: 0;
+    }
+
+    .book-author {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-top: 2px;
+    }
+
+    .book-stars {
+      color: var(--star-on);
+      font-size: 1rem;
+      margin-top: 6px;
+      letter-spacing: 1px;
+    }
+
+    .book-stars .off { color: var(--star-off); }
+
+    .book-footer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .book-date {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .highlights-toggle {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 0.78rem;
+      color: var(--accent);
+      font-weight: 500;
+      padding: 0;
+      font-family: inherit;
+      transition: opacity 0.1s;
+    }
+
+    .highlights-toggle:hover { opacity: 0.75; }
+
+    .book-actions {
+      display: flex;
+      gap: 6px;
+      align-items: flex-start;
+      flex-shrink: 0;
+    }
+
+    .btn-icon {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: background 0.1s, color 0.1s;
+      line-height: 1;
+    }
+
+    .btn-icon:hover { background: var(--bg); color: var(--text); }
+    .btn-icon.delete:hover { border-color: var(--danger); color: var(--danger); }
+
+    .book-notes-section {
+      border-top: 1px solid var(--border);
+      padding: 12px 20px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    /* Highlights panel */
+    .highlights-panel {
+      border-top: 1px solid var(--border);
+      background: #fdfcfa;
+    }
+
+    .highlights-panel-header {
+      padding: 10px 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .highlight-item {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .highlight-item:last-child { border-bottom: none; }
+
+    .highlight-text {
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: var(--text);
+      padding-left: 12px;
+      border-left: 3px solid var(--accent);
+    }
+
+    .highlight-note {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+      font-style: italic;
+      padding-left: 15px;
+    }
+
+    .highlight-date {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+      padding-left: 15px;
+    }
+
+    /* Stats bar */
+    .stats {
+      max-width: 680px;
+      margin: 0 auto 28px;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 18px;
+      flex: 1;
+      min-width: 90px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      max-width: 680px;
+      margin: 0 auto 16px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .toolbar label { font-size: 0.85rem; color: var(--text-muted); }
+
+    .toolbar select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      font-family: inherit;
+      color: var(--text);
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* Settings toggle link */
+    .settings-toggle {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-family: inherit;
+      padding: 0;
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      text-underline-offset: 2px;
+    }
+
+    .settings-toggle:hover { color: var(--text); }
+
+    @media (max-width: 520px) {
+      .form-row { grid-template-columns: 1fr; }
+      .book-card-inner { grid-template-columns: 1fr auto; }
+      .book-cover, .book-cover-placeholder { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Reading Log</h1>
+    <p>Track the books you've read.</p>
+  </div>
+  <button class="settings-toggle" onclick="toggleSettings()">⚙ Readwise</button>
+</header>
+
+<!-- Readwise settings -->
+<div class="card" id="settings-card" hidden>
+  <div class="card-header">
+    <h2>Readwise</h2>
+  </div>
+  <div class="token-row">
+    <div class="form-group">
+      <label for="rw-token">Access token</label>
+      <input type="password" id="rw-token" placeholder="Paste your token here">
+    </div>
+    <button class="btn-ghost" onclick="saveToken()">Save</button>
+  </div>
+  <p class="settings-hint">
+    Get your token at <a href="https://readwise.io/access_token" target="_blank">readwise.io/access_token</a>.
+    Stored locally in your browser only.
+  </p>
+  <div class="import-row">
+    <button class="btn" id="import-btn" onclick="importFromReadwise()">Import books &amp; highlights</button>
+    <span id="import-status"></span>
+  </div>
+  <div class="last-sync" id="last-sync"></div>
+</div>
+
+<!-- Add book form -->
+<div class="card">
+  <h2>Add a book</h2>
+  <form id="book-form">
+    <div class="form-row">
+      <div class="form-group">
+        <label for="title">Title</label>
+        <input type="text" id="title" placeholder="Book title" required>
+      </div>
+      <div class="form-group">
+        <label for="author">Author</label>
+        <input type="text" id="author" placeholder="Author name" required>
+      </div>
+      <div class="form-group full">
+        <label>Rating</label>
+        <div class="star-input" id="star-input" role="group" aria-label="Rating">
+          <button type="button" data-value="1" aria-label="1 star">★</button>
+          <button type="button" data-value="2" aria-label="2 stars">★</button>
+          <button type="button" data-value="3" aria-label="3 stars">★</button>
+          <button type="button" data-value="4" aria-label="4 stars">★</button>
+          <button type="button" data-value="5" aria-label="5 stars">★</button>
+        </div>
+      </div>
+      <div class="form-group full">
+        <label for="notes">Notes</label>
+        <textarea id="notes" placeholder="Your thoughts (optional)"></textarea>
+      </div>
+    </div>
+    <button type="submit" class="btn" style="margin-top:12px">Add Book</button>
+  </form>
+</div>
+
+<!-- Stats -->
+<div class="stats" id="stats" hidden></div>
+
+<!-- Toolbar -->
+<div class="toolbar" id="toolbar" hidden>
+  <label for="sort">Sort by</label>
+  <select id="sort">
+    <option value="newest">Newest first</option>
+    <option value="oldest">Oldest first</option>
+    <option value="rating-high">Highest rated</option>
+    <option value="rating-low">Lowest rated</option>
+    <option value="title">Title A–Z</option>
+    <option value="highlights">Most highlights</option>
+  </select>
+</div>
+
+<!-- Book list -->
+<div id="empty" hidden>
+  <div class="icon">📚</div>
+  <p>No books yet. Add one above or import from Readwise.</p>
+</div>
+<div id="book-list"></div>
+
+<script>
+  const STORAGE_KEY  = 'reading-log-books';
+  const TOKEN_KEY    = 'reading-log-rw-token';
+  const SYNC_KEY     = 'reading-log-last-sync';
+
+  // --- State ---
+  let books = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  let selectedRating = 0;
+  const expandedHighlights = new Set(); // book IDs with highlights open
+
+  // --- Persist ---
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+  }
+
+  // --- Settings panel ---
+  function toggleSettings() {
+    const card = document.getElementById('settings-card');
+    card.hidden = !card.hidden;
+    if (!card.hidden) {
+      const token = localStorage.getItem(TOKEN_KEY) || '';
+      document.getElementById('rw-token').value = token;
+      renderLastSync();
+    }
+  }
+
+  function saveToken() {
+    const val = document.getElementById('rw-token').value.trim();
+    if (val) localStorage.setItem(TOKEN_KEY, val);
+    else localStorage.removeItem(TOKEN_KEY);
+    setStatus('Token saved.', 'success');
+    setTimeout(() => setStatus(''), 2000);
+  }
+
+  function setStatus(msg, type = '') {
+    const el = document.getElementById('import-status');
+    el.className = type;
+    el.innerHTML = msg;
+  }
+
+  function renderLastSync() {
+    const ts = localStorage.getItem(SYNC_KEY);
+    const el = document.getElementById('last-sync');
+    el.textContent = ts ? `Last synced: ${new Date(ts).toLocaleString()}` : '';
+  }
+
+  // --- Star input (add form) ---
+  const starButtons = document.querySelectorAll('#star-input button');
+
+  function updateStarUI(hovered = null) {
+    starButtons.forEach(btn => {
+      const v = +btn.dataset.value;
+      btn.classList.toggle('active', v <= selectedRating);
+      btn.classList.toggle('hover', hovered !== null && v <= hovered);
+    });
+  }
+
+  starButtons.forEach(btn => {
+    btn.addEventListener('click', () => { selectedRating = +btn.dataset.value; updateStarUI(); });
+    btn.addEventListener('mouseenter', () => updateStarUI(+btn.dataset.value));
+    btn.addEventListener('mouseleave', () => updateStarUI());
+  });
+
+  // --- Add book form ---
+  document.getElementById('book-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const title  = document.getElementById('title').value.trim();
+    const author = document.getElementById('author').value.trim();
+    const notes  = document.getElementById('notes').value.trim();
+    if (!title || !author) return;
+
+    books.unshift({
+      id: Date.now(), title, author,
+      rating: selectedRating, notes,
+      date: new Date().toISOString(),
+      source: 'manual',
+    });
+
+    save(); render();
+    e.target.reset();
+    selectedRating = 0; updateStarUI();
+    document.getElementById('title').focus();
+  });
+
+  // --- Sort ---
+  document.getElementById('sort').addEventListener('change', render);
+
+  // --- Delete ---
+  function deleteBook(id) {
+    books = books.filter(b => b.id !== id);
+    expandedHighlights.delete(id);
+    save(); render();
+  }
+
+  // --- Highlights toggle ---
+  function toggleHighlights(id) {
+    if (expandedHighlights.has(id)) expandedHighlights.delete(id);
+    else expandedHighlights.add(id);
+    render();
+  }
+
+  // --- Stars display ---
+  function starsHTML(rating) {
+    return Array.from({length: 5}, (_, i) =>
+      `<span class="${i < rating ? '' : 'off'}">★</span>`
+    ).join('');
+  }
+
+  // --- Date format ---
+  function formatDate(iso) {
+    if (!iso) return '';
+    return new Date(iso).toLocaleDateString(undefined, {
+      year: 'numeric', month: 'short', day: 'numeric'
+    });
+  }
+
+  // --- Readwise import ---
+  async function importFromReadwise() {
+    const token = localStorage.getItem(TOKEN_KEY) || document.getElementById('rw-token').value.trim();
+    if (!token) {
+      setStatus('Paste your Readwise token above and save it first.', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('import-btn');
+    btn.disabled = true;
+
+    let cursor = null;
+    let allResults = [];
+    let page = 0;
+
+    try {
+      do {
+        page++;
+        setStatus(`<span class="spinner"></span>Fetching page ${page}…`);
+        const url = new URL('https://readwise.io/api/v2/export/');
+        if (cursor) url.searchParams.set('pageCursor', cursor);
+
+        const res = await fetch(url.toString(), {
+          headers: { 'Authorization': `Token ${token}` }
+        });
+
+        if (res.status === 401) {
+          setStatus('Invalid token — check your Readwise access token.', 'error');
+          btn.disabled = false;
+          return;
+        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const data = await res.json();
+        allResults = allResults.concat(data.results || []);
+        cursor = data.nextPageCursor || null;
+      } while (cursor);
+
+    } catch (err) {
+      const isCors = err instanceof TypeError && err.message.includes('fetch');
+      setStatus(
+        isCors
+          ? 'Network error — open this file via a local server: <code>python3 -m http.server 8080</code>'
+          : `Error: ${escHtml(err.message)}`,
+        'error'
+      );
+      btn.disabled = false;
+      return;
+    }
+
+    // Merge into local books (deduplicate by readwiseId)
+    const existingByRwId = new Map(
+      books.filter(b => b.readwiseId).map(b => [b.readwiseId, b])
+    );
+
+    let added = 0, updated = 0;
+
+    for (const item of allResults) {
+      const rwId = item.user_book_id;
+      const highlights = (item.highlights || []).map(h => ({
+        id: h.id,
+        text: h.text,
+        note: h.note && !h.note.startsWith('.h') ? h.note : '', // strip Readwise internal tags
+        date: h.highlighted_at,
+      }));
+
+      if (existingByRwId.has(rwId)) {
+        // Update highlights only — preserve local rating and notes
+        const existing = existingByRwId.get(rwId);
+        existing.highlights = highlights;
+        existing.coverUrl = item.cover_image_url || existing.coverUrl;
+        updated++;
+      } else {
+        books.unshift({
+          id: Date.now() + Math.random(),
+          readwiseId: rwId,
+          title:  item.title || 'Untitled',
+          author: item.author || '',
+          rating: 0,
+          notes: '',
+          date: item.highlights?.[0]?.highlighted_at || new Date().toISOString(),
+          source: 'readwise',
+          category: item.category || 'books',
+          coverUrl: item.cover_image_url || '',
+          highlights,
+        });
+        added++;
+      }
+    }
+
+    localStorage.setItem(SYNC_KEY, new Date().toISOString());
+    save(); render();
+    renderLastSync();
+    setStatus(`Imported ${added} new, updated ${updated}. Total: ${allResults.length} items.`, 'success');
+    btn.disabled = false;
+  }
+
+  // --- Render ---
+  function render() {
+    const list    = document.getElementById('book-list');
+    const empty   = document.getElementById('empty');
+    const statsEl = document.getElementById('stats');
+    const toolbar = document.getElementById('toolbar');
+
+    if (books.length === 0) {
+      empty.hidden = false;
+      statsEl.hidden = toolbar.hidden = true;
+      list.innerHTML = '';
+      return;
+    }
+
+    empty.hidden = false; // keep hint visible until first book
+    if (books.length > 0) empty.hidden = true;
+    statsEl.hidden = toolbar.hidden = false;
+
+    // Stats
+    const rated = books.filter(b => b.rating > 0);
+    const avgRating = rated.length
+      ? (rated.reduce((s, b) => s + b.rating, 0) / rated.length).toFixed(1)
+      : '—';
+    const totalHighlights = books.reduce((s, b) => s + (b.highlights?.length || 0), 0);
+
+    statsEl.innerHTML = `
+      <div class="stat"><div class="stat-value">${books.length}</div><div class="stat-label">Books</div></div>
+      <div class="stat"><div class="stat-value">${avgRating}</div><div class="stat-label">Avg Rating</div></div>
+      <div class="stat"><div class="stat-value">${rated.filter(b => b.rating >= 4).length}</div><div class="stat-label">Loved ★4+</div></div>
+      <div class="stat"><div class="stat-value">${totalHighlights.toLocaleString()}</div><div class="stat-label">Highlights</div></div>
+    `;
+
+    // Sort
+    const sort = document.getElementById('sort').value;
+    const sorted = [...books].sort((a, b) => {
+      if (sort === 'newest')        return new Date(b.date) - new Date(a.date);
+      if (sort === 'oldest')        return new Date(a.date) - new Date(b.date);
+      if (sort === 'rating-high')   return (b.rating || 0) - (a.rating || 0);
+      if (sort === 'rating-low')    return (a.rating || 0) - (b.rating || 0);
+      if (sort === 'title')         return a.title.localeCompare(b.title);
+      if (sort === 'highlights')    return (b.highlights?.length || 0) - (a.highlights?.length || 0);
+      return 0;
+    });
+
+    list.innerHTML = sorted.map(book => {
+      const id = book.id;
+      const hlCount = book.highlights?.length || 0;
+      const expanded = expandedHighlights.has(id);
+
+      const coverHTML = book.coverUrl
+        ? `<img class="book-cover" src="${escHtml(book.coverUrl)}" alt="" loading="lazy">`
+        : `<div class="book-cover-placeholder">📖</div>`;
+
+      const sourceBadge = book.source === 'readwise'
+        ? `<span class="source-badge">Readwise</span>`
+        : '';
+
+      const highlightsToggle = hlCount > 0
+        ? `<button class="highlights-toggle" onclick="toggleHighlights(${id})">
+             ${expanded ? '▾' : '▸'} ${hlCount} highlight${hlCount !== 1 ? 's' : ''}
+           </button>`
+        : '';
+
+      const notesSection = book.notes
+        ? `<div class="book-notes-section">${escHtml(book.notes)}</div>`
+        : '';
+
+      const highlightsPanel = expanded && hlCount > 0
+        ? `<div class="highlights-panel">
+             <div class="highlights-panel-header">${hlCount} highlight${hlCount !== 1 ? 's' : ''}</div>
+             ${book.highlights.map(h => `
+               <div class="highlight-item">
+                 <div class="highlight-text">${escHtml(h.text)}</div>
+                 ${h.note ? `<div class="highlight-note">${escHtml(h.note)}</div>` : ''}
+                 ${h.date ? `<div class="highlight-date">${formatDate(h.date)}</div>` : ''}
+               </div>
+             `).join('')}
+           </div>`
+        : '';
+
+      return `
+        <div class="book-card">
+          <div class="book-card-inner">
+            ${coverHTML}
+            <div class="book-meta">
+              <div class="book-title-row">
+                <span class="book-title">${escHtml(book.title)}</span>
+                ${sourceBadge}
+              </div>
+              ${book.author ? `<div class="book-author">${escHtml(book.author)}</div>` : ''}
+              ${book.rating ? `<div class="book-stars">${starsHTML(book.rating)}</div>` : ''}
+              <div class="book-footer">
+                ${book.date ? `<span class="book-date">${formatDate(book.date)}</span>` : ''}
+                ${highlightsToggle}
+              </div>
+            </div>
+            <div class="book-actions">
+              <button class="btn-icon delete" onclick="deleteBook(${id})" title="Delete">✕</button>
+            </div>
+          </div>
+          ${notesSection}
+          ${highlightsPanel}
+        </div>
+      `;
+    }).join('');
+  }
+
+  function escHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // --- Init ---
+  render();
+  // Show settings panel if no token is saved yet
+  if (!localStorage.getItem(TOKEN_KEY)) {
+    document.getElementById('settings-card').hidden = false;
+  }
+</script>
+</body>
+</html>
